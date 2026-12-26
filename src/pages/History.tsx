@@ -30,26 +30,42 @@ const copy = {
   },
 }
 
-function StudyArtwork({ viewBox = '0 0 900 560' }: { viewBox?: string }) {
-  return <svg className="history-art-svg" viewBox={viewBox} preserveAspectRatio="xMidYMid slice" role="img" aria-label="Stylized illustration of a hill, temple tower and evening sky">
-    <defs>
-      <linearGradient id="history-sky" x2="0" y2="1"><stop stopColor="#173e42"/><stop offset="1" stopColor="#d27840"/></linearGradient>
-      <linearGradient id="history-hill" x2=".3" y2="1"><stop stopColor="#70806b"/><stop offset="1" stopColor="#202d29"/></linearGradient>
-      <linearGradient id="history-tower" x2="1"><stop stopColor="#bd8750"/><stop offset=".5" stopColor="#f2c981"/><stop offset="1" stopColor="#795137"/></linearGradient>
-      <filter id="history-grain"><feTurbulence baseFrequency=".7" numOctaves="2" seed="8"/><feColorMatrix values=".4 0 0 0 .2 .4 0 0 0 .18 .4 0 0 0 .1 0 0 0 .11 0"/></filter>
-    </defs>
-    <rect width="900" height="560" fill="url(#history-sky)"/><circle cx="655" cy="155" r="58" fill="#ffb348" opacity=".85"/>
-    <path d="M0 330 130 275 260 305 385 220 495 268 630 204 758 248 900 190V560H0Z" fill="#263b34"/>
-    <path d="M0 410 132 340 235 367 360 298 475 350 610 282 730 330 900 268V560H0Z" fill="url(#history-hill)"/>
-    <path d="M0 469 145 398 274 427 393 359 509 397 635 340 762 376 900 324V560H0Z" fill="#172b27"/>
-    <path d="M460 466 478 340 507 340 522 466Z" fill="#5b4634"/><path d="M470 342 478 282 506 282 514 342Z" fill="url(#history-tower)"/>
-    <path d="m474 282 4-48h25l8 48Zm5-47 5-39h13l6 39Zm6-38 4-30h7l4 30Z" fill="#d09b60" stroke="#503e30" strokeWidth="4"/>
-    <path d="M467 282h44m-40-25h36m-34-24h31m-28-39h23m-18-31h13" stroke="#4c3429" strokeWidth="5"/>
-    <path d="M447 341h70l18 17h-108Zm-12 41h94l30 23H409Zm-26 47h129l40 23H375Z" fill="#a7794f" stroke="#e4b875" strokeWidth="5"/>
-    <path d="M90 426q25-70 56 0m-61 0h75M700 385q25-68 53 0m-58 0h75M310 363q20-54 42 0m-48 0h60" stroke="#bd985e" strokeWidth="8" fill="none"/>
-    <path d="M0 500q150-80 280-20t290 0 330-35v115H0Z" fill="#071b1d" opacity=".6"/><rect width="900" height="560" filter="url(#history-grain)" opacity=".32"/>
-  </svg>
+// Reads the chapter text aloud with the phone's own voice.
+function ListenButton({ text, ta, label, onProblem }: { text: string; ta: boolean; label: string; onProblem: (message: string) => void }) {
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => () => window.speechSynthesis?.cancel(), [])
+
+  function toggle() {
+    const synth = window.speechSynthesis
+    if (!synth) return onProblem(ta ? 'இந்த உலாவியில் வாசிக்கும் வசதி இல்லை.' : 'This browser cannot read text aloud.')
+    synth.cancel()
+    if (playing) return setPlaying(false)
+    const lang = ta ? 'ta' : 'en'
+    const voices = synth.getVoices()
+    const voice = voices.find(v => v.lang.replace('_', '-') === `${lang}-IN`) ?? voices.find(v => v.lang.toLowerCase().startsWith(lang))
+    if (ta && voices.length && !voice) return onProblem('இந்தக் கருவியில் தமிழ்க் குரல் இல்லை. Settings → Text-to-speech-இல் தமிழை நிறுவவும்.')
+    // Short pieces: some browsers stop a long reading halfway.
+    const parts = text.split(/\n+|(?<=[.!?])\s+(?=[^a-z\d])/).filter(part => part.trim())
+    parts.forEach((part, index) => {
+      const speech = new SpeechSynthesisUtterance(part)
+      speech.lang = `${lang}-IN`
+      if (voice) speech.voice = voice
+      speech.rate = .95
+      if (index === parts.length - 1) speech.onend = () => setPlaying(false)
+      synth.speak(speech)
+    })
+    setPlaying(true)
+  }
+
+  return <button type="button" className="history-text-button" aria-pressed={playing} onClick={toggle}><Headphones size={19}/>{playing ? (ta ? 'நிறுத்து' : 'Stop') : label}</button>
 }
+
+function HeroVideo() {
+  return <div className="history-intro-art"><div className="history-leaf history-leaf-a" aria-hidden="true"/><div className="history-leaf history-leaf-b" aria-hidden="true"/>
+    <video className="history-hero-video" src={`${import.meta.env.BASE_URL}videos/temple.mp4`} poster={`${import.meta.env.BASE_URL}videos/temple-poster.jpg`} autoPlay loop playsInline muted />
+  </div>
+}
+
 
 const entryFor = (chapter: string) => historyEntries.find(entry => entry.chapter === chapter)
 
@@ -71,14 +87,12 @@ export function History() {
   const artRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef(false)
   const chapter = historyChapters[active]
+  const inscription = `${import.meta.env.BASE_URL}images/inscriptions/${historyChapters.findIndex(item => item.id === chapter.id) + 1}.jpg`
   const activeHistoryEntry = historyEntries.find(entry => entry.chapter === chapter.id)
   const connectedDocuments = libraryDocuments.filter(document =>
     document.relatedHistoryIds.includes(chapter.id) || !!activeHistoryEntry?.sourceIds.includes(document.id),
   )
   const progress = ((active + 1) / historyChapters.length) * 100
-  const lensWidth = 900 / zoom
-  const lensHeight = 560 / zoom
-  const lensViewBox = `${lens.x * 9 - lensWidth / 2} ${lens.y * 5.6 - lensHeight / 2} ${lensWidth} ${lensHeight}`
   const scrollToTimeline = () => timelineRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 
   const selectChapter = useCallback((index: number, scroll = false) => {
@@ -120,7 +134,7 @@ export function History() {
         <div className="history-intro-copy"><p className="history-eyebrow">{t('eyebrow')}</p><h1 id="history-title">{t('title')}</h1><p className="history-lede">{t('subtitle')}</p>
         <div className="history-intro-actions"><button className="history-primary" onClick={scrollToTimeline}>{t('begin')} <ArrowRight size={19}/></button><button className="history-outline" onClick={scrollToTimeline}>{t('timeline')}</button></div>
       </div>
-      <div className="history-intro-art" aria-hidden="true"><div className="history-leaf history-leaf-a"/><div className="history-leaf history-leaf-b"/><StudyArtwork/><span>ARCHIVE · STUDY 01</span></div>
+      <HeroVideo/>
       <button className="history-skip" onClick={scrollToTimeline}>{t('skip')} <ArrowDown size={16}/></button>
     </section>
 
@@ -133,11 +147,10 @@ export function History() {
 
         <div className="history-story-column">
           <div className="history-art-frame" ref={artRef} onPointerDown={event => { dragRef.current = true; setIsDragging(true); event.currentTarget.setPointerCapture(event.pointerId); moveLens(event) }} onPointerMove={moveLens} onPointerUp={stopDrag} onPointerCancel={stopDrag} onKeyDown={handleLensKeys} tabIndex={0} role="group" aria-label={t('magnifier')}>
-            <StudyArtwork/><div className="history-lens-zoom" style={{ clipPath: `circle(74px at ${lens.x}% ${lens.y}%)` }}><StudyArtwork viewBox={lensViewBox}/></div><div className={'history-lens-ring' + (isDragging ? ' dragging' : '')} style={{ left: `${lens.x}%`, top: `${lens.y}%` }} aria-hidden="true"><span/></div><span className="history-art-label">{t('illustrative')}</span>
+            <img className="history-art-photo" src={inscription} alt={ta ? 'திருக்கோயில் கல்வெட்டு' : 'Temple stone inscription'} draggable={false}/><div className="history-lens-zoom" style={{ clipPath: `circle(75px at ${lens.x}% ${lens.y}%)` }} aria-hidden="true"><img className="history-art-photo" src={inscription} alt="" draggable={false} style={{ transform: `scale(${zoom})`, transformOrigin: `${lens.x}% ${lens.y}%` }}/></div><div className={'history-lens-ring' + (isDragging ? ' dragging' : '')} style={{ left: `${lens.x}%`, top: `${lens.y}%` }} aria-hidden="true"><span/></div><span className="history-art-label">{ta ? 'திருக்கோயில் கல்வெட்டு' : 'Temple stone inscription'}</span>
           </div>
-          <div className="history-visual-note"><Info size={16}/><span>{t('visualNote')}</span></div>
+          <div className="history-visual-note"><Info size={16}/><span>{ta ? 'திருக்கோயிலின் கல்வெட்டு. பூதக்கண்ணாடியை நகர்த்தி எழுத்துகளைப் பெரிதாகப் பாருங்கள்.' : 'A stone inscription of the temple. Move the lens to see the carved letters up close.'}</span></div>
           <div className="history-lens-controls"><label htmlFor="history-zoom">{t('zoom')}</label><input id="history-zoom" type="range" min="1.2" max="3" step=".1" value={zoom} onChange={event => setZoom(+event.target.value)} /><button onClick={() => { setLens({ x: 62, y: 48 }); setZoom(1.8) }} aria-label={t('reset')}><RotateCcw size={17}/></button></div>
-          {activeHistoryEntry?.photos && <div className="history-photos">{activeHistoryEntry.photos.map(photo => <figure key={photo.src}><a href={photo.src} target="_blank" rel="noreferrer"><img src={photo.src} alt={ta ? photo.captionTa : photo.captionEn} loading="lazy" /></a><figcaption>{ta ? photo.captionTa : photo.captionEn}</figcaption></figure>)}<p className="history-no-claim">{ta ? 'புகைப்படங்களின் காலமும் மூலமும் உறுதிப்படுத்தப்படவில்லை.' : 'The date and origin of these photographs are not confirmed.'}</p></div>}
         </div>
 
       </div>
@@ -147,7 +160,8 @@ export function History() {
         <h2>{ta ? chapter.titleTa : chapter.titleEn}</h2>
         <span className="history-status">{t('status')}: {t('pending')}</span>
         {activeHistoryEntry ? <><p className="history-placeholder-title">{ta ? activeHistoryEntry.titleTa : activeHistoryEntry.titleEn}</p><p>{ta ? activeHistoryEntry.contentTa : activeHistoryEntry.contentEn}</p><p className="history-no-claim">{ta ? 'ஆதாரம்' : 'Source'}: {activeHistoryEntry.sourceIds.join(', ')}</p></> : <><p className="history-placeholder-title">{t('placeholder')}</p><p>{t('noHistory')}</p><p className="history-no-claim">{t('noClaim')}</p></>}
-        <div className="history-copy-actions"><button className="history-text-button" onClick={() => setSourcesOpen(true)}><BookOpen size={19}/>{t('sources')}</button><button className="history-text-button" aria-expanded={reading === chapter.id} onClick={() => setReading(reading === chapter.id ? null : chapter.id)}><BookOpen size={19}/>{t('original')}</button><button className="history-text-button" onClick={() => setNotice(t('noAudio'))}><Headphones size={19}/>{t('listen')}</button></div>
+          {activeHistoryEntry?.photos && <div className="history-photos">{activeHistoryEntry.photos.map(photo => <figure key={photo.src}><a href={photo.src} target="_blank" rel="noreferrer"><img src={photo.src} alt={ta ? photo.captionTa : photo.captionEn} loading="lazy" /></a><figcaption>{ta ? photo.captionTa : photo.captionEn}</figcaption></figure>)}<p className="history-no-claim">{ta ? 'புகைப்படங்களின் காலமும் மூலமும் உறுதிப்படுத்தப்படவில்லை.' : 'The date and origin of these photographs are not confirmed.'}</p></div>}
+        <div className="history-copy-actions"><button className="history-text-button" onClick={() => setSourcesOpen(true)}><BookOpen size={19}/>{t('sources')}</button><button className="history-text-button" aria-expanded={reading === chapter.id} onClick={() => setReading(reading === chapter.id ? null : chapter.id)}><BookOpen size={19}/>{t('original')}</button><ListenButton key={chapter.id + (ta ? 'ta' : 'en')} ta={ta} label={t('listen')} text={activeHistoryEntry ? (ta ? `${chapter.titleTa}.\n${activeHistoryEntry.titleTa}.\n${activeHistoryEntry.contentTa}` : `${chapter.titleEn}.\n${activeHistoryEntry.titleEn}.\n${activeHistoryEntry.contentEn}`) : t('noHistory')} onProblem={setNotice}/></div>
         {reading === chapter.id && <div className="history-original">{activeHistoryEntry?.originals ? activeHistoryEntry.originals.map(block => <blockquote key={block.source}>{(!ta && block.translation ? block.translation : block.paragraphs).map(text => <p key={text}>{text}</p>)}<cite>{!ta && block.translation ? 'D02 · English translation of a Tamil article (pending review)' : block.source}</cite></blockquote>) : <p>{chapter.id === 'photographs' ? (ta ? 'இந்த அத்தியாயத்திற்கு மூல உரை இல்லை.' : 'There is no original text for this chapter.') : (ta ? 'இந்த அத்தியாயத்தின் ஆதாரங்கள் ஒலிப்பதிவுகள்; அவை இன்னும் எழுத்தாக்கம் செய்யப்படவில்லை.' : 'The sources for this chapter are audio recordings, which have not been transcribed yet.')}</p>}</div>}
         <div className="history-related"><h3>{t('related')}</h3><p>{t('none')}</p></div>
         <div className="history-prev-next"><button onClick={() => selectChapter(active - 1, true)} aria-label={t('previous')}><ChevronLeft/> {ta ? 'முந்தையது' : 'Previous'}</button><button onClick={() => selectChapter(active + 1, true)} aria-label={t('next')}>{ta ? 'அடுத்தது' : 'Next'} <ChevronRight/></button></div>
