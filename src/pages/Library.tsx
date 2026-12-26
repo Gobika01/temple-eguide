@@ -1,3 +1,4 @@
+import { TextSize } from '../components/ui/TextSize'
 import { useMemo, useRef, useState, useLayoutEffect } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -28,7 +29,7 @@ const categoryText: Record<LibraryCategory, keyof typeof words.en> = {
 
 function LibraryHeader({ ta }: { ta: boolean }) {
   const t = (key: keyof typeof words.en) => words[ta ? 'ta' : 'en'][key]
-  return <header className="library-header"><Link to="/" className="library-brand" aria-label={t('home')}><span aria-hidden="true"><svg viewBox="0 0 64 48" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinejoin="round"><path d="M1 45h62M4 45l5-11h46l5 11M12 34l4-11h32l4 11M20 23l3-11h18l3 11M27 12V3h10v9"/></svg></span>E-Guide</Link><nav aria-label={t('label')}><Link to="/">{t('home')}</Link><Link to="/history">{t('history')}</Link><span aria-current="page">{t('library')}</span></nav><LanguageSwitch/></header>
+  return <header className="library-header"><Link to="/" className="library-brand" aria-label={t('home')}><span aria-hidden="true"><svg viewBox="0 0 64 48" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinejoin="round"><path d="M1 45h62M4 45l5-11h46l5 11M12 34l4-11h32l4 11M20 23l3-11h18l3 11M27 12V3h10v9"/></svg></span>E-Guide</Link><nav aria-label={t('label')}><Link to="/">{t('home')}</Link><Link to="/history">{t('history')}</Link><span aria-current="page">{t('library')}</span></nav><div className="library-preferences"><LanguageSwitch /><TextSize /></div></header>
 }
 
 function BookshopIllustration({ books, ta, selected, onSelect }: { books: LibraryDocument[]; ta: boolean; selected: string | null; onSelect: (id: string) => void }) {
@@ -140,7 +141,6 @@ export function LibraryDetail() {
   const [bookmarks, setBookmarks] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem('eguide-library-bookmarks') || '[]') as string[] } catch { return [] }
   })
-  const [textScale, setTextScale] = useState(1)
   const returnTo = (location.state as { returnTo?: string } | null)?.returnTo || '/library'
   const restoreScrollY = (location.state as { restoreScrollY?: number } | null)?.restoreScrollY || 0
   const back = () => navigate(returnTo, { state: { restoreScrollY } })
@@ -163,8 +163,8 @@ export function LibraryDetail() {
   const downloadable = document.fileUrl && ['public-domain', 'permission-granted'].includes(document.copyrightStatus)
   const relatedChapters = document.relatedHistoryIds
 
-  return <main className="library-page library-detail-page" lang={ta ? 'ta' : 'en'} style={{ '--library-text-scale': textScale } as React.CSSProperties}>
-    <LibraryHeader ta={ta}/><div className="library-detail-back"><button onClick={back}><ArrowLeft size={18}/>{t('backLibrary')}</button><div className="library-text-control"><span>{t('pageSize')}</span><button onClick={() => setTextScale(value => Math.max(.85, value - .1))} aria-label={t('decrease')}><Minus/></button><button onClick={() => setTextScale(value => Math.min(1.35, value + .1))} aria-label={t('increase')}><Plus/></button></div></div>
+  return <main className="library-page library-detail-page" lang={ta ? 'ta' : 'en'}>
+    <LibraryHeader ta={ta}/><div className="library-detail-back"><button onClick={back}><ArrowLeft size={18}/>{t('backLibrary')}</button></div>
     <article className="library-detail"><section className="library-detail-cover"><div className="library-detail-cover-inner">{document.coverImage ? <img src={document.coverImage} alt={title} onClick={() => document.category === 'photographs' && setPhotoOpen(true)}/> : <><FileText size={42}/><span>{categoryText[document.category]}</span></>}<small>{document.id}</small></div><span className="library-record-status">{document.verificationStatus === 'verified' ? t('verified') : document.verificationStatus === 'disputed' ? t('disputed') : t('pending')}</span></section>
       <section className="library-detail-copy"><p className="library-eyebrow">{t(categoryText[document.category])} · {t('record')} {document.id}</p><h1>{document.originalTitle || title}</h1>{document.originalTitle && <p className="library-detail-translation">{title}</p>}
         <dl className="library-metadata">{document.author && <div><dt>{t('author')}</dt><dd>{document.author}</dd></div>}{document.publicationYear && <div><dt>{t('year')}</dt><dd>{document.publicationYear}</dd></div>}<div><dt>{t('languageLabel')}</dt><dd>{t(document.language)}</dd></div><div><dt>{t('status')}</dt><dd>{document.verificationStatus === 'verified' ? t('verified') : document.verificationStatus === 'disputed' ? t('disputed') : t('pending')}</dd></div></dl>

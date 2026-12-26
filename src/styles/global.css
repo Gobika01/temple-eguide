@@ -32,12 +32,12 @@
     color: var(--color-ivory);
   }
   h1 {
-    font-size: var(--text-hero);
+    font-size: calc((var(--text-hero)) * var(--text-scale, 1));
     line-height: 1;
     overflow-wrap: anywhere;
   }
   h1:lang(ta) {
-    font-size: clamp(1.25rem, 6.4vw, 5rem);
+    font-size: calc((clamp(1.25rem, 6.4vw, 5rem)) * var(--text-scale, 1));
     line-height: 1.6;
   }
   h1:lang(ta) span {
@@ -57,3 +57,20 @@
     }
   }
 }
+
+/* A− / A+ */
+:root { --text-xs: calc(0.75rem * var(--text-scale, 1)); --text-sm: calc(0.875rem * var(--text-scale, 1)); --text-base: calc(1rem * var(--text-scale, 1)); --text-lg: calc(1.125rem * var(--text-scale, 1)); --text-xl: calc(1.25rem * var(--text-scale, 1)); --text-2xl: calc(1.5rem * var(--text-scale, 1)); --text-3xl: calc(1.875rem * var(--text-scale, 1)); --text-4xl: calc(2.25rem * var(--text-scale, 1)); --text-5xl: calc(3rem * var(--text-scale, 1)); --text-6xl: calc(3.75rem * var(--text-scale, 1)); --text-7xl: calc(4.5rem * var(--text-scale, 1)); }
+body { font-size: calc(1rem * var(--text-scale, 1)); }
+.text-size { display: flex; }
+.text-size button { min-width: 40px; min-height: 44px; font-size: 14px; cursor: pointer; }
+.text-size button:disabled { opacity: .4; cursor: default; }
+@media (max-width: 700px) {
+  .history-mast, .library-header { height: auto !important; min-height: 112px; flex-wrap: wrap; align-content: center; row-gap: 0 !important; padding-block: 6px !important; }
+  .history-mast nav, .library-header nav { order: 3; position: static !important; transform: none !important; width: 100%; display: flex !important; justify-content: center; gap: 32px !important; }
+  .history-mast nav a, .library-header nav a { display: inline-block !important; }
+  .history-mast nav a, .history-mast nav span, .library-header nav a, .library-header nav span { font-size: calc(14px * var(--text-scale, 1)) !important; padding-block: 10px; }
+  .library-hero, .history-intro { padding-top: 130px !important; }
+  body { overflow-x: clip; }
+}
+
+@media (max-width: 700px) { .library-page .library-intro { padding-top: 140px !important; } .library-page .library-detail-back { padding-top: 124px !important; height: auto !important; margin-top: 0 !important; } }

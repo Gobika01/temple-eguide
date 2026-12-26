@@ -1,3 +1,4 @@
+import { TextSize } from '../components/ui/TextSize'
 import {
   lazy,
   Suspense,
@@ -140,6 +141,7 @@ export function Home() {
             </nav>
             <div className="prefs">
               <LanguageSwitch />
+              <TextSize />
               <div className="sizes">
                 {[-1, 1].map((d) => (
                   <button

@@ -4,7 +4,7 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  font-size: calc(clamp(15px, 1.35vw, 24px) * var(--scale));
+  font-size: calc((calc(clamp(15px, 1.35vw, 24px) * var(--scale))) * var(--text-scale, 1));
   background: #021c21;
 }
 .home button {
@@ -306,7 +306,7 @@ dialog button {
   color: var(--color-sunset);
 }
 .hero:lang(ta) h1 {
-  font-size: calc(min(5.1vw, 9vh) * var(--scale));
+  font-size: calc((calc(min(5.1vw, 9vh) * var(--scale))) * var(--text-scale, 1));
   line-height: 1.65;
 }
 .hero:lang(ta) em {
@@ -317,7 +317,7 @@ dialog button {
   letter-spacing: 0.02em;
 }
 .home:lang(ta) {
-  font-size: calc(clamp(13px, 1.12vw, 21px) * var(--scale));
+  font-size: calc((calc(clamp(13px, 1.12vw, 21px) * var(--scale))) * var(--text-scale, 1));
 }
 @media (max-width: 1100px), (max-aspect-ratio: 112/100) {
   .hamb {
@@ -375,14 +375,14 @@ dialog button {
     width: 88%;
   }
   .hero h1 {
-    font-size: calc(min(12.4vw, 8.5vh) * var(--scale));
+    font-size: calc((calc(min(12.4vw, 8.5vh) * var(--scale))) * var(--text-scale, 1));
   }
   .hero p {
-    font-size: calc(min(2.65vw, 2vh) * var(--scale));
+    font-size: calc((calc(min(2.65vw, 2vh) * var(--scale))) * var(--text-scale, 1));
     letter-spacing: 0.15em;
   }
   .hero em {
-    font-size: calc(min(7.1vw, 4.3vh) * var(--scale));
+    font-size: calc((calc(min(7.1vw, 4.3vh) * var(--scale))) * var(--text-scale, 1));
   }
   .actions {
     margin-top: 1.9vh;
@@ -419,7 +419,7 @@ dialog button {
     left: 4%;
     right: 4%;
     bottom: 1.6%;
-    font-size: calc(3.1vw * var(--scale));
+    font-size: calc((calc(3.1vw * var(--scale))) * var(--text-scale, 1));
   }
   .track button {
     min-height: 44px;
@@ -440,10 +440,10 @@ dialog button {
     padding: 0.4em;
   }
   .hero:lang(ta) h1 {
-    font-size: calc(min(8.35vw, 6.5vh) * var(--scale));
+    font-size: calc((calc(min(8.35vw, 6.5vh) * var(--scale))) * var(--text-scale, 1));
   }
   .hero:lang(ta) em {
-    font-size: calc(min(5.6vw, 4vh) * var(--scale));
+    font-size: calc((calc(min(5.6vw, 4vh) * var(--scale))) * var(--text-scale, 1));
   }
   .hero:lang(ta) .primary {
     font-size: 1em;
@@ -451,10 +451,10 @@ dialog button {
   }
   .hero:lang(ta) .actions {
     gap: 2vw;
-    font-size: calc(min(3.15vw, 18px) * var(--scale));
+    font-size: calc((calc(min(3.15vw, 18px) * var(--scale))) * var(--text-scale, 1));
   }
   .journey:lang(ta) {
-    font-size: calc(min(2.7vw, 18px) * var(--scale));
+    font-size: calc((calc(min(2.7vw, 18px) * var(--scale))) * var(--text-scale, 1));
   }
   .simple {
     background-image: url('/art/mobile.jpg');
@@ -466,13 +466,13 @@ dialog button {
     height: 48%;
   }
   .home .hero p {
-    font-size: calc(10px * var(--scale));
+    font-size: calc((calc(10px * var(--scale))) * var(--text-scale, 1));
   }
   .home .hero h1 {
-    font-size: calc(min(5vw, 10vh) * var(--scale));
+    font-size: calc((calc(min(5vw, 10vh) * var(--scale))) * var(--text-scale, 1));
   }
   .home .hero em {
-    font-size: calc(min(3vw, 5.5vh) * var(--scale));
+    font-size: calc((calc(min(3vw, 5.5vh) * var(--scale))) * var(--text-scale, 1));
   }
   .home .track > div {
     margin-top: -12px;
@@ -503,10 +503,10 @@ dialog button {
 /* Desktop sizes retain the user's text-size multiplier. */
 @media (min-width: 1101px) and (aspect-ratio > 112/100) {
   .home .mast {
-    font-size: calc(16px * var(--scale));
+    font-size: calc((calc(16px * var(--scale))) * var(--text-scale, 1));
   }
   .home .brand {
-    font-size: calc(28px * var(--scale));
+    font-size: calc((calc(28px * var(--scale))) * var(--text-scale, 1));
   }
   .mast button,
   .journey button,
@@ -515,30 +515,30 @@ dialog button {
     min-width: 44px;
   }
   .home .hero p {
-    font-size: calc(14px * var(--scale));
+    font-size: calc((calc(14px * var(--scale))) * var(--text-scale, 1));
   }
   .home .hero h1 {
-    font-size: calc(clamp(56px, 4.8vw, 88px) * var(--scale));
+    font-size: calc((calc(clamp(56px, 4.8vw, 88px) * var(--scale))) * var(--text-scale, 1));
   }
   .home .hero em {
-    font-size: calc(clamp(32px, 2.5vw, 44px) * var(--scale));
+    font-size: calc((calc(clamp(32px, 2.5vw, 44px) * var(--scale))) * var(--text-scale, 1));
   }
   .hero .actions button {
-    font-size: calc(17px * var(--scale));
+    font-size: calc((calc(17px * var(--scale))) * var(--text-scale, 1));
     height: 52px;
     padding-block: 0;
   }
   .home .hero:lang(ta) h1 {
-    font-size: calc(min(3.65vw, 7vh) * var(--scale));
+    font-size: calc((calc(min(3.65vw, 7vh) * var(--scale))) * var(--text-scale, 1));
   }
-  .home .hero:lang(ta) em {font-size: calc(2.05vw * var(--scale))}
-  .home .hero .under {font-size: calc(16px * var(--scale))}
+  .home .hero:lang(ta) em {font-size: calc((calc(2.05vw * var(--scale))) * var(--text-scale, 1))}
+  .home .hero .under {font-size: calc((calc(16px * var(--scale))) * var(--text-scale, 1))}
   .home .journey {
-    font-size: calc(15px * var(--scale));
+    font-size: calc((calc(15px * var(--scale))) * var(--text-scale, 1));
   }
   .home .spot,
   .home .skip {
-    font-size: calc(15px * var(--scale));
+    font-size: calc((calc(15px * var(--scale))) * var(--text-scale, 1));
     min-height: 44px;
   }
 }
