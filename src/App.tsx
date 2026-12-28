@@ -1,12 +1,10 @@
-﻿import { lazy, Suspense } from 'react'
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Layout } from './components/layout/Layout'
-import { Home } from './pages/Home'
+import { OnePage } from './pages/OnePage'
 
 const ModelTest = import.meta.env.DEV ? lazy(() => import('./pages/ModelTest')) : null
-const History = lazy(() => import('./pages/History').then(module => ({ default: module.History })))
-const Library = lazy(() => import('./pages/Library').then(module => ({ default: module.Library })))
 const LibraryDetail = lazy(() => import('./pages/Library').then(module => ({ default: module.LibraryDetail })))
 
 export function App() {
@@ -16,9 +14,11 @@ export function App() {
       <Routes>
         {ModelTest && <Route path="/model-test" element={<Suspense><ModelTest /></Suspense>} />}
         <Route element={<Layout />}>
-          <Route index element={<Home />} />
-          <Route path="history" element={<Suspense fallback={<div className="min-h-screen bg-midnight" />}><History /></Suspense>} />
-          <Route path="library" element={<Suspense fallback={<div className="min-h-screen bg-midnight" />}><Library /></Suspense>} />
+          <Route element={<OnePage />}>
+            <Route index element={null} />
+            <Route path="history" element={null} />
+            <Route path="library" element={null} />
+          </Route>
           <Route path="library/:documentId" element={<Suspense fallback={<div className="min-h-screen bg-midnight" />}><LibraryDetail /></Suspense>} />
           <Route
             path="*"

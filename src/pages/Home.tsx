@@ -39,7 +39,7 @@ export function Home() {
   const loaded = useCallback(() => setReady(true), [])
   const [explore, setExplore] = useState(false)
   const [menu, setMenu] = useState(false)
-  const [size, setSize] = useState(0)
+  const size = 0
   const [notice, setNotice] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
   const marker = useRef<HTMLButtonElement>(null)
@@ -133,27 +133,12 @@ export function Home() {
               <button aria-current="page" onClick={home}>
                 {t('home')}
               </button>
-              <button onClick={available ? open : () => preview('explore')}>
-                {t('explore')}
-              </button>
               <Link to="/history">{t('history')}</Link>
               <Link to="/library">{t('library')}</Link>
             </nav>
             <div className="prefs">
               <LanguageSwitch />
               <TextSize />
-              <div className="sizes">
-                {[-1, 1].map((d) => (
-                  <button
-                    key={d}
-                    disabled={size === d}
-                    aria-label={t(d < 0 ? 'smaller' : 'bigger')}
-                    onClick={() => setSize(size + d)}
-                  >
-                    A{d < 0 ? '−' : '+'}
-                  </button>
-                ))}
-              </div>
             </div>
             <button
               className="hamb"
